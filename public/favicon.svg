@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240">
+  <!-- 方圆形身体 + 两只横向胶囊眼（洞，透出标签页底色） -->
+  <path
+    fill="#ff5a36"
+    d="M0-104C62-104 104-62 104 0 104 62 62 104 0 104-62 104-104 62-104 0-104-62-62-104 0-104Z"
+  />
+  <g fill="#f9f9f9">
+    <rect x="-52" y="-34" width="46" height="22" rx="11" transform="rotate(-6 -29 -23)" />
+    <rect x="10" y="-30" width="36" height="19" rx="9.5" transform="rotate(-6 28 -20)" />
+  </g>
+</svg>

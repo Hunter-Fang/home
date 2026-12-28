@@ -1,0 +1,262 @@
+:root {
+  --paper: #f9f9f9;
+  --ink: #17203a;
+  /* 身体当前的颜色，由 App.vue 每帧写进来 */
+  --body: #ff5a36;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans SC', 'Microsoft YaHei', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------ 舞台 */
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  height: 100dvh;
+  /* 底部留出四角 HUD 的高度，文案不往提示上压 */
+  padding: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) clamp(5rem, 11vh, 7rem);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 形象身后的一圈柔光，跟着身体换色 */
+.halo {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(78vmin, 720px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--body) 34%, transparent),
+    transparent 72%
+  );
+  filter: blur(30px);
+  transition: background 500ms ease;
+  pointer-events: none;
+}
+
+.bot {
+  grid-row: 1;
+  align-self: end;
+  width: min(46vh, 60vw, 420px);
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+  /* 松手弹回：带一点过冲 */
+  transition: transform 700ms cubic-bezier(0.22, 1.5, 0.36, 1);
+  will-change: transform;
+}
+
+.bot--dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.bot :deep(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------------ 文案 */
+
+.copy {
+  grid-row: 2;
+  max-width: 40rem;
+  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+  text-align: center;
+}
+
+.copy h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+}
+
+.copy p {
+  margin: 0.35rem 0;
+  font-size: clamp(1rem, 2.1vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 选择器要压过上面的 `.copy p`，否则字号会被它抢回去 */
+.copy p.copy__en {
+  max-width: 36rem;
+  margin-inline: auto;
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ 四角 */
+
+.hud {
+  position: absolute;
+  display: flex;
+  gap: 0.75rem;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.06em;
+  opacity: 0.62;
+}
+
+.hud--tl,
+.hud--tr {
+  top: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hud--bl,
+.hud--br {
+  bottom: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hud--tl,
+.hud--bl {
+  left: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hud--tr,
+.hud--br {
+  right: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hud--tr {
+  font-variant-numeric: tabular-nums;
+}
+
+.hud__index {
+  font-weight: 700;
+}
+
+.hud__en {
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+.hud--bl {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hud--br {
+  max-width: min(24rem, 60vw);
+  justify-content: flex-end;
+  text-align: right;
+  opacity: 1;
+}
+
+.line {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.line--idle {
+  font-weight: 500;
+  opacity: 0.35;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--body);
+  vertical-align: -0.15em;
+  animation: blink 1s steps(2) infinite;
+}
+
+/* ------------------------------------------------------------------ 入场 */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/*
+ * 只用 backwards：动画结束后要把 transform 还给内联样式（拖拽要用），
+ * both 会把最后一帧一直钉在元素上。
+ */
+.stage--intro .bot {
+  animation: pop 900ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.stage--intro .copy > * {
+  animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(1500ms + var(--i, 0) * 130ms);
+}
+
+/* ------------------------------------------------------------------ 适配 */
+
+@media (max-width: 640px) {
+  .hud--bl {
+    display: none;
+  }
+
+  .hud--br {
+    right: 50%;
+    transform: translateX(50%);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage--intro .bot,
+  .stage--intro .copy > *,
+  .caret {
+    animation: none;
+  }
+
+  .bot,
+  .halo {
+    transition: none;
+  }
+}

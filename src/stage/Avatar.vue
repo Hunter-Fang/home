@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import type { BotFrame } from '@/bot/engine'
 import { DEMI_VIEWBOX, RAYON } from '@/bot/repere'
 import { mixHex } from '@/bot/skins'
@@ -26,7 +26,11 @@ const props = withDefaults(
 )
 
 const VB = DEMI_VIEWBOX
-const uid = Math.random().toString(36).slice(2, 8)
+/**
+ * mask 和渐变的 id 必须全页唯一（一个页面两个形象时不能撞）。
+ * 用 Vue 的 `useId()` 而不是随机数：随机数撞不撞是概率问题，自增 id 是确定的。
+ */
+const uid = useId()
 const maskId = `bot-mask-${uid}`
 const svg = ref<SVGSVGElement | null>(null)
 

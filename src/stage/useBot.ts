@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, triggerRef, type Ref, type ShallowRef } from 'vue'
-import { colorAt, STATE_COLORS } from '@/avatar/palette'
+import { COLOR_MORPH, colorAt, STATE_COLORS } from '@/avatar/palette'
 import { defaultCycle, type Block } from '@/bot/cycles'
 import { BotEngine, type BotFrame } from '@/bot/engine'
 import { EXPRESSION_BY_ID, EXPRESSIONS, type ExpressionId } from '@/bot/expressions'
@@ -58,7 +58,7 @@ export function useBot(
   svg: () => SVGSVGElement | null,
   opts: { reducedMotion: boolean }
 ): Bot {
-  const blocks: Block[] = defaultCycle().blocks
+  const blocks: Block[] = defaultCycle()
   const shape = SHAPE_BY_ID.get('squircle')?.radii ?? null
   const engine = new BotEngine(RAYON, 'idle', shape, EXPRESSION_BY_ID.get('neutre') ?? null)
 
@@ -81,6 +81,8 @@ export function useBot(
   let colorFrom = STATE_COLORS.idle
   let colorTo = STATE_COLORS.idle
   let colorSince = -10
+  /** 换色时长：跟着目标状态的 morph 走，颜色和轮廓同时落定。 */
+  let colorDuration = COLOR_MORPH
 
   let scripted: GazeScript | null = null
   let gazeSince = 0
@@ -89,7 +91,7 @@ export function useBot(
   let pointer: { x: number; y: number } | null = null
   let override: { x: number; y: number } | null = null
 
-  const currentColor = () => colorAt(colorFrom, colorTo, colorSince, clock)
+  const currentColor = () => colorAt(colorFrom, colorTo, colorSince, clock, colorDuration)
 
   /** 落到时间轴的第 `i` 格。 */
   function enter(i: number, from = 0) {
@@ -102,6 +104,7 @@ export function useBot(
     colorFrom = currentColor()
     colorTo = STATE_COLORS[b.state]
     colorSince = clock
+    colorDuration = STATE_BY_ID.get(b.state)?.morph ?? COLOR_MORPH
     nextAt = blockStart + b.duration
   }
 

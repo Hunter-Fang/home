@@ -32,16 +32,24 @@ export const ACCENT = '#ffd23f'
 /** 纸色。眼睛是身体上的洞，透出来的就是它。 */
 export const PAPER = '#f9f9f9'
 
-/** 换色时长，与引擎换状态的 morph 时长同量级。 */
+/** 换色时长的兜底值：正常情况下调用方传目标状态的 morph，用不着它。 */
 export const COLOR_MORPH = 0.45
 
 /**
  * `since` 时刻开始从 `from` 滑向 `to`，`now` 时刻的颜色。
  *
- * 和引擎的换状态用同一条曲线（ease-out，无回弹），所以颜色和轮廓是同一个动作。
+ * 曲线和引擎换状态用的是同一条（ease-out，无回弹），时长也由调用方传目标状态的
+ * `morph`：这样颜色和轮廓确实同时落定。这里原本写死 0.45 秒，而各状态的 morph 在
+ * 0.3 到 0.6 秒之间，于是 `orbit` 的颜色比轮廓早 0.15 秒停住，`wink` 则反过来。
  */
-export function colorAt(from: string, to: string, since: number, now: number): string {
-  const k = (now - since) / COLOR_MORPH
+export function colorAt(
+  from: string,
+  to: string,
+  since: number,
+  now: number,
+  duration = COLOR_MORPH
+): string {
+  const k = (now - since) / duration
   if (k <= 0) return from
   if (k >= 1) return to
   return mixHex(from, to, easings.easeOutQuint(clamp(k)))

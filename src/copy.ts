@@ -41,7 +41,7 @@ export const STATE_LABELS: Record<StateId, { zh: string; en: string }> = {
  * 回车之后它说什么。命中关键词就用那一组，否则从默认池里随机挑。
  * 纯硬编码，不接任何模型。
  */
-const REPLY_GROUPS: Array<{ keys: string[]; lines: string[] }> = [
+export const REPLY_GROUPS: Array<{ keys: string[]; lines: string[] }> = [
   {
     keys: ['你好', '您好', 'hi', 'hello', 'hey', '在吗', '在不在', '嗨', '哈喽'],
     lines: ['你好，我是大锤。', '在的，在的。', '嗨，我是大锤，一个喜欢乱折腾的产品小白。']
@@ -99,10 +99,23 @@ const DEFAULT_REPLIES = [
 
 let lastReply = ''
 
+/**
+ * 命中判定：拉丁关键词按整词匹配，中文按子串。
+ *
+ * 之前一律用 `includes`，于是 "email" 里的 "ai"、"npm" 里的 "pm"、"main" 里的 "ai"
+ * 都会误命中，回答的是完全不相干的话题。
+ */
+const LATIN = /^[a-z0-9]+$/
+
+export function hits(text: string, key: string): boolean {
+  if (!LATIN.test(key)) return text.includes(key)
+  return new RegExp(`(^|[^a-z0-9])${key}([^a-z0-9]|$)`).test(text)
+}
+
 /** 输入一句话，返回一句回复。同一句不连着出现两次。 */
 export function replyTo(input: string): string {
   const text = input.trim().toLowerCase()
-  const group = REPLY_GROUPS.find((g) => g.keys.some((k) => text.includes(k)))
+  const group = REPLY_GROUPS.find((g) => g.keys.some((k) => hits(text, k)))
   const pool = group?.lines ?? DEFAULT_REPLIES
   const candidates = pool.filter((l) => l !== lastReply)
   const pick = candidates[Math.floor(Math.random() * candidates.length)] ?? pool[0] ?? '我在。'

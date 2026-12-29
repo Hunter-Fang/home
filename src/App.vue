@@ -6,6 +6,9 @@ import Avatar from '@/stage/Avatar.vue'
 import { useBot } from '@/stage/useBot'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** 触屏设备：没有滚轮和键盘，提示要换一套，打字行也不该出现。 */
+const touch = window.matchMedia('(pointer: coarse)').matches
+const hints = computed(() => (touch ? COPY.touchHints : COPY.hints))
 
 const avatar = ref<InstanceType<typeof Avatar> | null>(null)
 const bot = useBot(() => avatar.value?.svg ?? null, { reducedMotion })
@@ -218,9 +221,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="stage" :class="{ 'stage--intro': intro }" :style="{ '--body': bot.ink.value }">
-    <div class="halo" aria-hidden="true" />
-
+  <main
+    class="stage"
+    :class="{ 'stage--intro': intro, 'stage--touch': touch }"
+    :style="{ '--body': bot.ink.value }"
+  >
     <header class="hud hud--tl">
       <strong>{{ COPY.name }}</strong>
       <span>{{ COPY.domain }}</span>
@@ -255,20 +260,34 @@ onBeforeUnmount(() => {
 
     <section class="copy">
       <h1 :style="{ '--i': 0 }">{{ COPY.name }}</h1>
-      <p v-for="(line, i) in COPY.lines" :key="i" :style="{ '--i': i + 1 }">{{ line }}</p>
-      <p class="copy__en" :style="{ '--i': COPY.lines.length + 1 }">{{ COPY.en }}</p>
+      <p class="copy__lead" :style="{ '--i': 1 }">{{ COPY.lead }}</p>
+      <p
+        v-for="(line, i) in COPY.lines"
+        :key="i"
+        class="copy__body"
+        :style="{ '--i': i + 2 }"
+      >
+        {{ line }}
+      </p>
+      <p class="copy__en" :style="{ '--i': COPY.lines.length + 2 }">
+        <template v-for="(seg, i) in COPY.en" :key="i"
+          ><span class="seg">{{ seg }}<i v-if="i < COPY.en.length - 1" class="sep"> · </i></span
+          >{{ ' ' }}</template
+        >
+      </p>
     </section>
 
-    <div class="hud hud--bl">
-      <span v-for="(hint, i) in COPY.hints" :key="i">{{ hint }}</span>
-    </div>
-
-    <div class="hud hud--br">
-      <p v-if="reply" class="line line--reply">{{ reply }}</p>
-      <p v-else-if="typed" class="line">
-        <span>{{ typed }}</span><i ref="caret" class="caret" />
+    <div class="bar">
+      <p class="bar__hints">
+        <span v-for="(hint, i) in hints" :key="i" class="seg"
+          >{{ hint }}<i v-if="i < hints.length - 1" class="sep"> · </i></span
+        >
       </p>
-      <p v-else class="line line--idle">说点什么…</p>
+      <p v-if="!touch" class="bar__line" :class="{ 'bar__line--idle': !reply && !typed }">
+        <template v-if="reply">{{ reply }}</template>
+        <template v-else-if="typed"><span>{{ typed }}</span><i ref="caret" class="caret" /></template>
+        <template v-else>说点什么…</template>
+      </p>
     </div>
   </main>
 </template>

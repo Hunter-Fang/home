@@ -1,8 +1,27 @@
 :root {
   --paper: #f9f9f9;
   --ink: #17203a;
+  /* 次级文字：对纸色约 7:1 */
+  --ink-2: #4a5266;
+  /* 辅助文字：对纸色约 4.7:1，弱化但仍然清晰可读 */
+  --ink-3: #6b7280;
   /* 身体当前的颜色，由 App.vue 每帧写进来 */
   --body: #ff5a36;
+
+  /* 间距只用这七档 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* 字距只有三档：标题、正文、标签 */
+  --track-title: 0.08em;
+  --track-body: 0.02em;
+  --track-label: 0.06em;
+
   color-scheme: light;
 }
 
@@ -30,41 +49,28 @@ body {
 
 /* ------------------------------------------------------------------ 舞台 */
 
+/*
+ * 三行：形象 / 文案 / 底栏。
+ * 形象在自己那行里居中，整组因此在视口里居中，不会在顶部留出一大片空白。
+ * 底栏是真实的一行，文案永远压不到它上面。
+ */
 .stage {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  row-gap: var(--s-5);
   height: 100dvh;
-  /* 底部留出四角 HUD 的高度，文案不往提示上压 */
-  padding: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) clamp(5rem, 11vh, 7rem);
+  padding: var(--s-6);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* 形象身后的一圈柔光，跟着身体换色 */
-.halo {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  width: min(78vmin, 720px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--body) 34%, transparent),
-    transparent 72%
-  );
-  filter: blur(30px);
-  transition: background 500ms ease;
-  pointer-events: none;
-}
-
 .bot {
   grid-row: 1;
-  align-self: end;
-  width: min(46vh, 60vw, 420px);
+  align-self: center;
+  width: min(46vh, 72vw, 420px);
   aspect-ratio: 1;
   cursor: grab;
   touch-action: none;
@@ -78,7 +84,7 @@ body {
   transition: none;
 }
 
-.bot :deep(svg) {
+.bot svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -89,111 +95,130 @@ body {
 
 .copy {
   grid-row: 2;
-  max-width: 40rem;
-  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+  max-width: min(40rem, 100%);
   text-align: center;
 }
 
 .copy h1 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--s-4);
   font-size: clamp(2.6rem, 8vw, 5rem);
   font-weight: 900;
   line-height: 1.05;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-title);
 }
 
-.copy p {
-  margin: 0.35rem 0;
-  font-size: clamp(1rem, 2.1vw, 1.35rem);
+/* 第一句是这一块的视觉重点 */
+.copy__lead {
+  margin: 0;
+  font-size: clamp(1.125rem, 2.1vw, 1.5rem);
   font-weight: 600;
   line-height: 1.5;
+  letter-spacing: var(--track-body);
 }
 
-/* 选择器要压过上面的 `.copy p`，否则字号会被它抢回去 */
-.copy p.copy__en {
-  max-width: 36rem;
-  margin-inline: auto;
-  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+/* 下面两句是辅助信息：字重降下来，但对比度仍然够读 */
+.copy__body {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(0.95rem, 1.6vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: var(--track-body);
+  color: var(--ink-2);
+}
+
+.copy__en {
+  margin: var(--s-4) 0 0;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  line-height: 1.5;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  text-wrap: balance;
-  opacity: 0.55;
+  color: var(--ink-3);
 }
 
-/* ------------------------------------------------------------------ 四角 */
+/* 分段不拆行：换行时不会把分隔点甩到行首 */
+.seg {
+  white-space: nowrap;
+}
+
+.sep {
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------ 顶部两角 */
 
 .hud {
   position: absolute;
+  top: var(--s-6);
   display: flex;
-  gap: 0.75rem;
-  font-size: clamp(0.65rem, 1vw, 0.8rem);
-  letter-spacing: 0.06em;
-  opacity: 0.62;
+  gap: var(--s-3);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
 }
 
-.hud--tl,
-.hud--tr {
-  top: clamp(1rem, 3vw, 2.5rem);
-}
-
-.hud--bl,
-.hud--br {
-  bottom: clamp(1rem, 3vw, 2.5rem);
-}
-
-.hud--tl,
-.hud--bl {
-  left: clamp(1rem, 3vw, 2.5rem);
-}
-
-.hud--tr,
-.hud--br {
-  right: clamp(1rem, 3vw, 2.5rem);
+.hud--tl {
+  left: var(--s-6);
 }
 
 .hud--tr {
+  right: var(--s-6);
   font-variant-numeric: tabular-nums;
 }
 
+.hud strong,
 .hud__index {
   font-weight: 700;
+  color: var(--ink);
 }
 
 .hud__en {
-  opacity: 0.6;
   text-transform: uppercase;
 }
 
-.hud--bl {
-  flex-direction: column;
-  gap: 0.25rem;
+/* ------------------------------------------------------------------ 底栏 */
+
+.bar {
+  grid-row: 3;
+  justify-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
 }
 
-.hud--br {
-  max-width: min(24rem, 60vw);
-  justify-content: flex-end;
-  text-align: right;
-  opacity: 1;
-}
-
-.line {
+.bar__hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  max-width: 44rem;
   margin: 0;
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-.line--idle {
+.bar__line {
+  margin: 0 0 0 auto;
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  font-weight: 700;
+  letter-spacing: var(--track-body);
+  text-align: right;
+}
+
+.bar__line--idle {
   font-weight: 500;
-  opacity: 0.35;
+  color: var(--ink-3);
 }
 
 .caret {
   display: inline-block;
   width: 0.5em;
   height: 1.1em;
-  margin-left: 2px;
+  margin-left: var(--s-1);
   background: var(--body);
   vertical-align: -0.15em;
   animation: blink 1s steps(2) infinite;
@@ -204,7 +229,7 @@ body {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(var(--s-4));
   }
 }
 
@@ -237,14 +262,21 @@ body {
 /* ------------------------------------------------------------------ 适配 */
 
 @media (max-width: 640px) {
-  .hud--bl {
-    display: none;
+  .stage {
+    row-gap: var(--s-4);
+    padding: var(--s-4);
   }
 
-  .hud--br {
-    right: 50%;
-    transform: translateX(50%);
-    text-align: center;
+  .hud {
+    top: var(--s-4);
+  }
+
+  .hud--tl {
+    left: var(--s-4);
+  }
+
+  .hud--tr {
+    right: var(--s-4);
   }
 }
 
@@ -255,8 +287,7 @@ body {
     animation: none;
   }
 
-  .bot,
-  .halo {
+  .bot {
     transition: none;
   }
 }

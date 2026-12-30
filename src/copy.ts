@@ -10,13 +10,17 @@ export const COPY = {
   lead: '来自武汉的产品小白，喜欢乱折腾。',
   /** 下面一句：辅助信息。 */
   lines: ['古典产品经理的淘汰者，AI 连续琢磨者。'],
-  /** 英文小字。分段渲染：换行时不会把分隔点甩到行首。 */
-  en: ['Product tinkerer from Wuhan', 'ex-classical PM', 'AI ponderer'],
   /** 底栏操作提示：键鼠。 */
   hints: ['滚轮 / ← → 拨动状态', '单击眨眼 · 拖拽 · 连点三下爆散', '任意键打字，回车发送'],
   /** 底栏操作提示：触屏（没有滚轮和键盘）。 */
   touchHints: ['单击眨眼', '拖拽', '连点三下爆散']
 }
+
+/** 主文案下面的项目 / 子站入口。跟文案一样，加站点只改这里。 */
+export const SITES = [
+  { label: '大锤追更 DropHammer', href: 'https://github.com/Hunter-Fang/drophammer' },
+  { label: '大锤睡大觉', href: 'https://blog.hunterfang.com/' }
+]
 
 /** 右上角显示的状态名。 */
 export const STATE_LABELS: Record<StateId, { zh: string; en: string }> = {

@@ -89,13 +89,14 @@ for (const s of SIZES) {
       scrollW: document.documentElement.scrollWidth,
       bot: rect('.bot'),
       copy: rect('.copy'),
+      sites: rect('.sites'),
       bar: rect('.bar'),
       tl: rect('.hud--tl'),
       tr: rect('.hud--tr'),
       segs,
       contrast: {
         body: contrast('.copy__body'),
-        en: contrast('.copy__en'),
+        sites: contrast('.sites'),
         hints: contrast('.bar__hints'),
         hud: contrast('.hud')
       }
@@ -107,7 +108,7 @@ for (const s of SIZES) {
 
   if (f.scrollW > f.vw) fail(`横向溢出：文档宽 ${f.scrollW} > 视口 ${f.vw}`)
 
-  for (const [name, r] of Object.entries({ 形象: f.bot, 文案: f.copy, 底栏: f.bar, 左上角标: f.tl, 右上角标: f.tr })) {
+  for (const [name, r] of Object.entries({ 形象: f.bot, 文案: f.copy, 链接: f.sites, 底栏: f.bar, 左上角标: f.tl, 右上角标: f.tr })) {
     if (!r) continue
     if (r.x < -0.5 || r.r > f.vw + 0.5) fail(`${name}超出左右边界（${Math.round(r.x)}..${Math.round(r.r)}）`)
     if (r.y < -0.5 || r.b > f.vh + 0.5) fail(`${name}超出上下边界（${Math.round(r.y)}..${Math.round(r.b)}）`)
@@ -115,9 +116,13 @@ for (const s of SIZES) {
 
   const hit = (a, b) => a && b && a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5
   if (hit(f.bot, f.copy)) fail('形象与文案重叠')
+  if (hit(f.copy, f.sites)) fail('文案与链接重叠')
+  if (hit(f.sites, f.bar)) fail('链接与底栏重叠')
   if (hit(f.copy, f.bar)) fail('文案与底栏重叠')
   if (hit(f.bot, f.tr)) fail('形象与右上角标重叠')
   if (hit(f.bot, f.tl)) fail('形象与左上角标重叠')
+  if (hit(f.sites, f.tr)) fail('链接与右上角标重叠')
+  if (hit(f.sites, f.tl)) fail('链接与左上角标重叠')
 
   for (const seg of f.segs) {
     if (seg.h > seg.lh * 1.6) fail(`分段被拆行：${seg.text}`)

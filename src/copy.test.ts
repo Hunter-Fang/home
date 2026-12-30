@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SEQUENCE, STATES } from '@/bot/states'
-import { COPY, REPLY_GROUPS, STATE_LABELS, hits, replyTo } from './copy'
+import { COPY, REPLY_GROUPS, SITES, STATE_LABELS, hits, replyTo } from './copy'
 
 describe('文案', () => {
   it('该有的字段都在', () => {
@@ -8,9 +8,17 @@ describe('文案', () => {
     expect(COPY.domain).toBeTruthy()
     expect(COPY.lead).toBeTruthy()
     expect(COPY.lines.length).toBeGreaterThan(0)
-    expect(COPY.en.length).toBeGreaterThan(1)
     expect(COPY.hints.length).toBeGreaterThan(0)
     expect(COPY.touchHints.length).toBeGreaterThan(0)
+  })
+
+  it('站点入口都有名字和 https 链接，且不重复', () => {
+    expect(SITES.length).toBeGreaterThan(0)
+    for (const site of SITES) {
+      expect(site.label, site.href).toBeTruthy()
+      expect(site.href, site.label).toMatch(/^https:\/\//)
+    }
+    expect(new Set(SITES.map((s) => s.href)).size).toBe(SITES.length)
   })
 
   it('每个状态都有中英文名，时间轴上的状态一个不缺', () => {

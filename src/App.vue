@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ACCENT, PAPER } from '@/avatar/palette'
-import { COPY, STATE_LABELS, replyTo } from '@/copy'
+import { COPY, SITES, STATE_LABELS, replyTo } from '@/copy'
 import Avatar from '@/stage/Avatar.vue'
 import { useBot } from '@/stage/useBot'
 
@@ -165,6 +165,12 @@ function submit() {
 
 function onKey(event: KeyboardEvent) {
   if (event.metaKey || event.ctrlKey || event.altKey) return
+  // 焦点在链接上时把按键还给浏览器：Enter 打开链接，Esc 退出焦点
+  const active = document.activeElement
+  if (active instanceof HTMLAnchorElement) {
+    if (event.key === 'Escape') active.blur()
+    return
+  }
   if (event.key === 'ArrowRight') {
     bot.step(1)
     return
@@ -269,13 +275,17 @@ onBeforeUnmount(() => {
       >
         {{ line }}
       </p>
-      <p class="copy__en" :style="{ '--i': COPY.lines.length + 2 }">
-        <template v-for="(seg, i) in COPY.en" :key="i"
-          ><span class="seg">{{ seg }}<i v-if="i < COPY.en.length - 1" class="sep"> · </i></span
-          >{{ ' ' }}</template
-        >
-      </p>
     </section>
+
+    <nav class="sites" aria-label="项目与子站" :style="{ '--i': COPY.lines.length + 2 }">
+      <template v-for="(site, i) in SITES" :key="site.href"
+        ><span class="seg"
+          ><a :href="site.href" target="_blank" rel="noopener noreferrer"
+            >{{ site.label }}<i class="sites__arrow">↗</i></a
+          ><i v-if="i < SITES.length - 1" class="sep"> · </i></span
+        >{{ ' ' }}</template
+      >
+    </nav>
 
     <div class="bar">
       <p class="bar__hints">
